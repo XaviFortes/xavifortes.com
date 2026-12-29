@@ -45,7 +45,7 @@ spec:
       containers:
         - name: web
           # CI pipeline updates this tag automatically — do not edit manually
-          image: ghcr.io/xavifortes/web:sha-1edc7319a276ac6eb089068201e488e0a5505a18
+          image: ghcr.io/xavifortes/web:sha-fe5ca0e99570a98aedb821b5cbc9fe942f4b3f84
           imagePullPolicy: Always
           ports:
             - name: http
