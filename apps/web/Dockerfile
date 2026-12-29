@@ -27,6 +27,9 @@ RUN npm run build
 # ---- Stage 2: Runtime ------------------------------------------------------
 FROM nginx:mainline-alpine AS runtime
 
+# Pick up runtime security fixes published since the base image was built.
+RUN apk add --no-cache --upgrade busybox busybox-binsh ssl_client zlib
+
 # Remove default nginx config
 RUN rm /etc/nginx/conf.d/default.conf
 
