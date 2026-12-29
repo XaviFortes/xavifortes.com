@@ -32,6 +32,8 @@ RUN rm /etc/nginx/conf.d/default.conf
 
 # Copy hardened nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY scripts/check-site.sh scripts/serve.sh scripts/summary.awk /opt/
+RUN command -v curl && command -v awk
 
 # Copy built site from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -51,4 +53,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD wget -qO- http://localhost:8080/ > /dev/null || exit 1
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["sh", "/opt/serve.sh"]

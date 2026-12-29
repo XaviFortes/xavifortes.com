@@ -1,0 +1,47 @@
+---
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/architecture", label: "Architecture" },
+  { href: "/cloud", label: "Cloud" },
+  { href: "/software", label: "Software" },
+  { href: "/hardware", label: "Hardware" },
+  { href: "/research", label: "Research" },
+];
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+{
+  navItems.map(({ href, label }) => (
+    <a
+      href={href === "/" ? href : href + "/"}
+      aria-current={
+        currentPath === href
+          ? "page"
+          : currentPath.startsWith(href + "/")
+            ? "location"
+            : undefined
+      }
+    >
+      {label}
+    </a>
+  ))
+}
+
+<style>
+  a {
+    @apply relative flex items-center min-h-12 text-[15px] font-medium text-slate-300 transition-colors;
+  }
+
+  a:hover,
+  a[aria-current] {
+    @apply text-brand;
+  }
+
+  @media (min-width: 1024px) {
+    a[aria-current]::after {
+      content: "";
+      @apply absolute inset-x-0 bottom-0 h-0.5 bg-brand;
+    }
+  }
+</style>

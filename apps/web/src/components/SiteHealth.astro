@@ -1,0 +1,73 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<section id="health" class="card my-16 lg:my-20">
+  <div class="flex flex-wrap gap-3 justify-between items-center mb-5">
+    <h2 class="flex gap-3 items-center text-xl font-semibold text-white">
+      <span class="text-brand"><Icon name="pulse" size={25} /></span>
+      Portfolio health
+    </h2>
+    <p class="font-mono text-xs text-slate-400" role="status" data-freshness>
+      <noscript>Enable JavaScript for live measurements.</noscript>
+    </p>
+  </div>
+  <dl class="grid gap-5 sm:grid-cols-3 border-y border-white/10 py-5 mb-4">
+    {
+      [
+        "Successful checks",
+        "Mean response time",
+        "Checks in the last hour",
+      ].map((label) => (
+        <div>
+          <dt class="text-sm text-slate-300">{label}</dt>
+          <dd class="font-semibold text-brand tracking-tight text-3xl mt-1">
+            —
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="text-sm leading-relaxed text-slate-400">
+    A background check loads this public homepage once a minute. Each snapshot
+    covers up to an hour of checks from one observer. Response times include
+    successful loads only and are rounded to 50 ms. Sampling restarts on
+    deployment.
+  </p>
+</section>
+<script>
+  import { formatSummary } from "../lib/site-health";
+  const panel = document.querySelector("#health")!;
+  const freshness = panel.querySelector("[data-freshness]")!;
+  const figures = panel.querySelectorAll("dd");
+  let pending = false;
+  async function refresh() {
+    if (pending || document.hidden) return;
+    pending = true;
+    try {
+      const response = await fetch("/site-summary.json", {
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) throw new Error();
+      const values = formatSummary(await response.json(), Date.now());
+      figures.forEach(
+        (element, index) => (element.textContent = values[index]),
+      );
+      freshness.textContent = "Live · Updated within 3 min";
+    } catch {
+      figures.forEach((element) => (element.textContent = "—"));
+      freshness.textContent = "Live measurements unavailable";
+    } finally {
+      pending = false;
+    }
+  }
+  freshness.textContent = "Checking…";
+  refresh();
+  setInterval(refresh, 60_000);
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) refresh();
+  });
+</script>

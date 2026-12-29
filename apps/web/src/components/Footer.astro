@@ -1,77 +1,64 @@
 ---
+const links = [
+  ["/#experience", "Experience"],
+  ["/architecture/", "Architecture"],
+  ["/cloud/", "Cloud & DevSecOps"],
+  ["/software/", "Software"],
+  ["/hardware/", "Hardware"],
+  ["/research/", "Research"],
+  ["/help/hacked-account-recovery/", "Account recovery guide"],
+];
 ---
 
-<footer class="border-t border-white/5 mt-24">
-  <div class="max-w-6xl mx-auto px-6 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- Brand -->
+<footer class="border-t border-white/10 mt-16 lg:mt-24 bg-surface-1">
+  <div class="wrap">
+    <div class="grid md:grid-cols-3 gap-9 py-12">
       <div>
-        <p class="font-mono text-sm font-semibold text-white mb-2">
-          <span class="text-brand">~/</span>xavifortes
-        </p>
-        <p class="text-slate-500 text-sm leading-relaxed">
-          Senior DevSecOps Engineer & Cloud Architect.<br />
-          Building the infra that makes things not fall over.
+        <a href="/" class="text-xl font-semibold text-white tracking-tight"
+          >Xavi Fortes</a
+        >
+        <p class="text-slate-400 mt-2 leading-relaxed">
+          Senior DevSecOps Engineer<br />&amp; Cloud Architect
         </p>
       </div>
-
-      <!-- Links -->
       <div>
-        <p class="section-label mb-4">pages</p>
-        <ul class="space-y-2">
+        <p class="section-label mb-4">Explore</p>
+        <ul class="grid grid-cols-2 md:grid-cols-1 gap-3">
           {
-            [
-              ["/architecture", "architecture"],
-              ["/cloud", "cloud & devsecops"],
-              ["/software", "software engineering"],
-              ["/hardware", "hardware & mechanics"],
-              ["/research", "research"],
-              ["/help/hacked-account-recovery", "hacked? start here"],
-            ].map(([href, label]) => (
+            links.map(([href, label]) => (
               <li>
-                <a href={href} class="text-sm text-slate-400 hover:text-white transition-colors font-mono">
-                  {label}
-                </a>
+                <a href={href}>{label}</a>
               </li>
             ))
           }
         </ul>
       </div>
-
-      <!-- Contact -->
       <div>
-        <p class="section-label mb-4">contact</p>
-        <ul class="space-y-2">
-          {
-            [
-              ["mailto:xavifortes@xavifortes.com", "xavifortes@xavifortes.com"],
-              ["https://github.com/xavifortes", "github/xavifortes"],
-              ["https://linkedin.com/in/xavi-fortes", "linkedin"],
-            ].map(([href, label]) => (
-              <li>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-sm text-slate-400 hover:text-brand-bright transition-colors font-mono"
-                >
-                  {label}
-                </a>
-              </li>
-            ))
-          }
+        <p class="section-label mb-4">Contact</p>
+        <ul class="space-y-3">
+          <li>
+            <a href="mailto:xavifortes@xavifortes.com"
+              >xavifortes@xavifortes.com</a>
+          </li>
+          <li><a href="https://linkedin.com/in/xavi-fortes">LinkedIn</a></li>
         </ul>
       </div>
     </div>
-
-    <div class="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p class="text-slate-600 text-xs font-mono">
-        © {new Date().getFullYear()} Xavi Fortes. All rights reserved.
-      </p>
-      <p class="text-slate-600 text-xs font-mono flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-accent-green animate-pulse inline-block"></span>
-        deployed on k3s · OVH MAD1 · via ArgoCD
-      </p>
+    <div
+      class="py-6 border-t border-white/10 flex flex-col sm:flex-row sm:justify-between gap-3 text-slate-400 text-xs font-mono"
+    >
+      <p>© {new Date().getFullYear()} Xavi Fortes</p>
+      <a href="/architecture/#health">Portfolio health</a>
     </div>
   </div>
 </footer>
+
+<style>
+  li {
+    @apply text-sm text-slate-300;
+  }
+
+  a:hover {
+    @apply text-brand;
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+const roles = [
+  {
+    dates: "Jun 2024 – Present",
+    title: "Senior Cloud & Platform Engineer",
+    company: "Prosegur",
+    summary:
+      "I review infrastructure changes across teams and automate observability across more than 130 Kubernetes clusters. The telemetry rollout cut log ingestion costs by over 80%.",
+  },
+  {
+    dates: "Sep 2023 – Jun 2024",
+    title: "Software Engineer",
+    company: "Unisys",
+    summary:
+      "I worked on an enterprise Azure project and standardized deployment steps to reduce integration problems between development and staging.",
+  },
+  {
+    dates: "Oct 2021 – Sep 2022",
+    title: "DevOps Engineer",
+    company: "Allfunds Bank",
+    summary:
+      "I led the move of internal applications into containers, maintained deployment pipelines and worked on cloud provisioning and Helm templates.",
+  },
+];
+---
+
+<section id="experience" class="my-16 lg:my-20">
+  <h2 class="text-3xl lg:text-4xl font-semibold mb-9">
+    Professional experience
+  </h2>
+  <ol>
+    {
+      roles.map((role) => (
+        <li class="relative pl-7 md:pl-10 pb-9 last:pb-0 grid md:grid-cols-[26%_1fr] gap-2">
+          <p class="text-brand font-mono text-sm pt-1">{role.dates}</p>
+          <div>
+            <h3 class="font-semibold text-xl text-white tracking-tight">
+              {role.title}
+            </h3>
+            <p class="text-slate-300 mt-1">{role.company}</p>
+            <p class="text-slate-400 mt-3 max-w-2xl leading-relaxed">
+              {role.summary}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+<style>
+  li::before {
+    content: "";
+    @apply absolute left-0 top-2.5 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-brand/10;
+  }
+  li:not(:last-child)::after {
+    content: "";
+    @apply absolute top-6 left-1 w-px bg-white/15 bottom-0;
+  }
+</style>

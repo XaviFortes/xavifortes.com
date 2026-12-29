@@ -30,7 +30,7 @@ const grouped = iocs.reduce<Record<string, Ioc[]>>((acc, i) => {
 
 {
   hasAny && (
-    <section id="indicators" class="card mt-16 scroll-mt-24">
+    <section id="indicators" class="card mt-16">
       <p class="section-label mb-2">indicators of compromise</p>
       <p class="text-sm text-slate-400 mb-6">
         Defanged for safety — swap <code class="code-badge">[.]</code> back to
@@ -55,7 +55,7 @@ const grouped = iocs.reduce<Record<string, Ioc[]>>((acc, i) => {
                     <td class="py-2.5 pr-4 whitespace-nowrap">
                       <span class="font-mono text-slate-200">{s.name}</span>
                       {s.size && (
-                        <span class="text-slate-600 text-xs ml-2">
+                        <span class="text-slate-400 text-xs ml-2">
                           {s.size.toLocaleString()} B
                         </span>
                       )}

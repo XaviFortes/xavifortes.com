@@ -4,40 +4,26 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        mono: ["JetBrains Mono", "Fira Code", "Cascadia Code", "monospace"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["Geist Mono Variable", "ui-monospace", "monospace"],
+        sans: ["Geist Variable", "system-ui", "sans-serif"],
       },
       colors: {
+        slate: { 500: "#90a0b6", 600: "#8899ad" },
         surface: {
-          0: "#0a0a0f",
-          1: "#0f0f1a",
-          2: "#14141f",
-          3: "#1a1a2e",
+          0: "#080e16",
+          1: "#0b131e",
+          2: "#101b28",
+          3: "#162435",
         },
         brand: {
-          DEFAULT: "#6366f1",
-          dim: "#4338ca",
-          bright: "#818cf8",
+          DEFAULT: "#43e5ca",
+          dim: "#20bca8",
+          bright: "#71f5de",
         },
         accent: {
-          green: "#22d3ee",
+          green: "#67d7f7",
           orange: "#fb923c",
           red: "#f87171",
-        },
-      },
-      animation: {
-        "fade-in": "fadeIn 0.5s ease-in-out",
-        "slide-up": "slideUp 0.5s ease-out",
-        pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-      },
-      keyframes: {
-        fadeIn: {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-        slideUp: {
-          "0%": { opacity: "0", transform: "translateY(20px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
         },
       },
     },

@@ -1,4 +1,6 @@
 ---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 
 interface Props {
@@ -14,8 +16,8 @@ interface Props {
 
 const {
   title = "Xavi Fortes — Senior DevSecOps Engineer & Cloud Architect",
-  description = "Specializing in secure, scalable infrastructure, cloud migrations, and full-stack automation. k3s, Kubernetes, Terraform, ArgoCD, and more.",
-  ogImage = "/og-default.png",
+  description = "Explore Xavi Fortes’s cloud migrations, Kubernetes infrastructure, software projects, hardware builds, and security research.",
+  ogImage = "/og-default.png?v=2",
   ogType = "website",
   publishedTime,
   modifiedTime,
@@ -67,15 +69,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     />
 
     <!-- Favicons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    />
+    <meta name="theme-color" content="#080e16" />
   </head>
   <body class="min-h-screen bg-surface-0">
     <slot />

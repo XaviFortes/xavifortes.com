@@ -212,11 +212,9 @@ const iso = (date: Date) => date.toISOString().slice(0, 10);
   }
   .research-prose h2 {
     @apply text-xl font-semibold text-white mt-14 mb-4 pb-2 border-b border-white/10 tracking-tight;
-    /* clear the fixed nav when jumped to from the contents list */
-    @apply scroll-mt-24;
   }
   .research-prose h3 {
-    @apply text-base font-semibold text-white mt-10 mb-3 scroll-mt-24;
+    @apply text-base font-semibold text-white mt-10 mb-3;
   }
   .research-prose p {
     @apply text-[15px] leading-7;
@@ -254,7 +252,7 @@ const iso = (date: Date) => date.toISOString().slice(0, 10);
     @apply bg-transparent border-0 p-0 text-slate-300;
   }
   .research-prose table {
-    @apply w-full text-sm border-collapse my-6;
+    @apply block overflow-x-auto w-full text-sm border-collapse my-6;
   }
   .research-prose :is(th, td) {
     @apply text-left py-2 pr-4 border-b border-white/5 align-top;

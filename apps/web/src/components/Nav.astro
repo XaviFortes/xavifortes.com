@@ -1,79 +1,97 @@
 ---
-const navItems = [
-  { href: "/", label: "home" },
-  { href: "/architecture", label: "architecture" },
-  { href: "/cloud", label: "cloud" },
-  { href: "/software", label: "software" },
-  { href: "/hardware", label: "hardware" },
-  { href: "/research", label: "research" },
-];
-
-const currentPath = Astro.url.pathname;
+import NavLinks from "./NavLinks.astro";
 ---
 
 <header
-  class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 backdrop-blur-md bg-surface-0/80"
+  class="site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-surface-0/95 backdrop-blur-md"
 >
-  <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-    <!-- Logo -->
+  <div class="wrap flex items-center justify-between h-16 lg:h-20">
     <a
       href="/"
-      class="font-mono text-sm font-semibold text-white hover:text-brand-bright transition-colors"
+      class="flex items-center gap-2 font-mono font-semibold text-lg tracking-tight text-white"
     >
-      <span class="text-brand">~/</span>xavifortes
+      <svg
+        width="26"
+        height="24"
+        viewBox="0 0 26 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-brand"
+        aria-hidden="true"
+      >
+        <path d="M3 5l7 7-7 7M14 19h9"></path>
+      </svg>
+      xavifortes
     </a>
-
-    <!-- Desktop nav -->
-    <nav class="hidden md:flex items-center gap-6">
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            class:list={[
-              "nav-link",
-              currentPath === item.href && "!text-brand-bright",
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+    <nav aria-label="Main" class="hidden lg:flex gap-8 h-full">
+      <NavLinks />
     </nav>
-
-    <!-- CTA -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1">
       <a
-        href="https://github.com/xavifortes"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-slate-400 hover:text-white transition-colors"
-        aria-label="GitHub"
+        href="/#experience"
+        class="inline-flex items-center gap-2 min-h-11 px-2 lg:px-4 lg:border border-white/15 rounded-lg text-sm font-medium hover:border-brand/60 hover:text-brand transition-colors"
       >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-          <path
-            d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"
-          ></path>
-        </svg>
+        Experience
       </a>
-      {/* <a
-        href="mailto:xavifortes@xavifortes.com"
-        class="btn-primary hidden sm:inline-flex items-center gap-2"
-      >
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+      <details class="lg:hidden group" id="mobile-nav">
+        <summary
+          class="flex items-center justify-center w-11 h-11 cursor-pointer text-white hover:text-brand"
         >
-          <path
+          <span class="sr-only">Menu</span>
+          <svg
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
             stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-          ></path>
-        </svg>
-        hire me
-      </a> */}
+            aria-hidden="true"
+          >
+            <path class="group-open:hidden" d="M3 5h18M3 12h18M3 19h18"></path>
+            <path class="hidden group-open:block" d="M5 5l14 14M19 5L5 19"
+            ></path>
+          </svg>
+        </summary>
+        <nav
+          aria-label="Main"
+          class="absolute inset-x-0 top-full bg-surface-1 border-y border-white/10 shadow-2xl py-2 px-5 overflow-y-auto max-h-[calc(100dvh-4rem)]"
+        >
+          <NavLinks />
+        </nav>
+      </details>
     </div>
   </div>
 </header>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("#mobile-nav")!;
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
+
+  function closeOutside(event: Event) {
+    if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+  }
+  document.addEventListener("click", closeOutside);
+  document.addEventListener("focusin", closeOutside);
+  menu
+    .querySelector("nav")
+    ?.addEventListener("click", () => (menu.open = false));
+  matchMedia("(min-width: 1024px)").addEventListener(
+    "change",
+    () => (menu.open = false),
+  );
+</script>

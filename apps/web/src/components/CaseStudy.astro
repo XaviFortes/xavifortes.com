@@ -1,0 +1,43 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  title: string;
+  challenge: string;
+  steps: readonly (readonly [string, string])[];
+  outcome: string;
+  tools: readonly string[];
+}
+const { id, label, title, challenge, steps, outcome, tools } = Astro.props;
+---
+
+<article {id} class="card">
+  <div class="grid lg:grid-cols-[30%_1fr] gap-7 lg:gap-14">
+    <div>
+      <p class="section-label mb-3">{label}</p>
+      <h2
+        class="text-2xl lg:text-3xl font-semibold text-white text-balance mb-5"
+      >
+        {title}
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {tools.map((tool) => <li class="code-badge">{tool}</li>)}
+      </ul>
+    </div>
+    <div class="max-w-[68ch]">
+      <p class="text-lg text-slate-200 leading-relaxed">{challenge}</p>
+      {
+        steps.map(([heading, detail]) => (
+          <section class="mt-6">
+            <h3 class="text-white font-semibold mb-1.5">{heading}</h3>
+            <p class="text-slate-300 leading-relaxed">{detail}</p>
+          </section>
+        ))
+      }
+      <div class="mt-7 border-l-2 border-brand pl-5">
+        <h3 class="section-label mb-2">Outcome</h3>
+        <p class="leading-relaxed text-white">{outcome}</p>
+      </div>
+    </div>
+  </div>
+</article>

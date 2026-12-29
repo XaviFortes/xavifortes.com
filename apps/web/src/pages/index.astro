@@ -1,194 +1,278 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Experience from "../components/Experience.astro";
+import SiteHealth from "../components/SiteHealth.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import Icon from "../components/Icon.astro";
+import cluster from "../assets/cluster.svg?url";
 
 const metrics = [
-  { value: "40%", label: "infra cost reduction", detail: "Azure → GCP migration" },
-  { value: "~0", label: "downtime migrations", detail: "live traffic, zero outage" },
-  { value: "15+", label: "services automated", detail: "deploy pipelines end-to-end" },
-  { value: "3 DC", label: "datacenters managed", detail: "homelab + OVH MAD + OVH GRA" },
-];
+  { icon: "trend", value: "40%", label: "Lower infrastructure costs" },
+  { icon: "pulse", value: "0 min", label: "Migration downtime" },
+  { icon: "workflow", value: "80%+", label: "Lower log ingestion costs" },
+  { icon: "server", value: "25%+", label: "Lower compute spending" },
+] as const;
 
-const stack = [
-  { name: "Kubernetes / k3s", icon: "⎈" },
-  { name: "Terraform / OpenTofu", icon: "◈" },
-  { name: "ArgoCD", icon: "⟳" },
-  { name: "GitHub Actions", icon: "⚡" },
-  { name: "Cloudflare", icon: "☁" },
-  { name: "Ansible", icon: "⚙" },
-  { name: "Proxmox", icon: "▣" },
-  { name: "SOPS + Age", icon: "🔐" },
-  { name: "Rust / Python", icon: "⬡" },
-  { name: "Swift / iOS", icon: "◆" },
-  { name: "Trivy / Checkov", icon: "⛨" },
-  { name: "Grafana / InfluxDB", icon: "◎" },
-];
+const projects = [
+  {
+    icon: "cloud",
+    title: "Azure to Google Cloud",
+    desc: "I ran both clouds in parallel to keep production online during the move and cut infrastructure costs by 40%.",
+    tools: ["Azure", "GCP", "Terraform"],
+    href: "/cloud/#migrations",
+  },
+  {
+    icon: "layers",
+    title: "Deploying this portfolio",
+    desc: "How I keep the site available during releases and measure whether the public page loads.",
+    tools: ["GitOps", "Automation", "Monitoring"],
+    href: "/architecture/",
+  },
+  {
+    icon: "audio",
+    title: "Strobel guitar tuner",
+    desc: "I combined two pitch detection methods in Swift to track low guitar notes in real time on an iPhone.",
+    tools: ["Swift", "SwiftUI", "AVAudioEngine"],
+    href: "/software/#strobel",
+  },
+  {
+    icon: "chip",
+    title: "Lexus CAN bus diagnostics",
+    desc: "I used an oscilloscope to trace a misfire in my IS250 and built a recorder to capture data from the car’s CAN bus.",
+    tools: ["ESP32", "CAN bus", "OBD-II"],
+    href: "/hardware/#lexus",
+  },
+] as const;
 
-const highlights = [
-  {
-    icon: "☁",
-    label: "Cloud Migrations",
-    title: "Azure to GCP — Zero Downtime",
-    desc: "Full migration strategy across IAM, networking, and perimeter security. No dropped packets. No missed deployments.",
-    href: "/cloud",
-  },
-  {
-    icon: "⎈",
-    label: "Kubernetes",
-    title: "k3s HA on OVH — GitOps End-to-End",
-    desc: "3-node etcd cluster on OVH MAD1. Traefik, cert-manager, Longhorn, ArgoCD. Every change is a git commit.",
-    href: "/cloud",
-  },
-  {
-    icon: "▣",
-    label: "Homelab",
-    title: "Dual Proxmox Nodes, DMZ, Bare Metal",
-    desc: "96GB RAM across two nodes. TrueNAS, Home Assistant, VMs, LXCs. Unifi networking with a real DMZ and dedicated IP.",
-    href: "/cloud",
-  },
-  {
-    icon: "◆",
-    label: "iOS Engineering",
-    title: "Strobel — Guitar Tuner App",
-    desc: "Swift audio DSP, real-time pitch detection, App Store CI/CD pipeline. 5-star precision, production-quality code.",
-    href: "/software",
-  },
-];
+const latest = (await getCollection("research", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
 ---
 
 <Base>
   <Nav />
-
-  <main>
-    <!-- Hero -->
-    <section class="min-h-screen flex flex-col justify-center pt-14">
-      <div class="max-w-6xl mx-auto px-6 py-24 md:py-32">
-        <div class="max-w-3xl">
-          {/* <p class="section-label mb-5 animate-fade-in">available for contracts</p> */}
-          <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-6 animate-slide-up">
-            Senior DevSecOps Engineer<br />
-            <span class="gradient-text">& Cloud Architect.</span>
-          </h1>
-          <p class="text-lg md:text-xl text-slate-400 leading-relaxed mb-10 max-w-2xl animate-slide-up">
-            Specializing in secure, scalable infrastructure, cloud migrations, and
-            full-stack automation. I build the platform so your product doesn't fall over.
+  <main class="pt-16 lg:pt-20">
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="relative z-10">
+          <p
+            class="intro flex items-center gap-3 text-brand font-mono font-medium"
+          >
+            Hi, I’m Xavi Fortes
           </p>
-          <div class="flex flex-wrap gap-4 animate-slide-up">
-            <a href="/architecture" class="btn-primary">
-              See the architecture →
+          <h1 class="font-bold text-white mt-5">
+            Senior DevSecOps<br />
+            Engineer &amp;<br />
+            <span class="text-brand">Cloud Architect.</span>
+          </h1>
+          <p
+            class="mt-6 max-w-[29rem] text-pretty leading-relaxed text-slate-300 text-base lg:text-lg"
+          >
+            I move live services between clouds, automate deployments and help
+            teams cut the cost of running production systems.
+          </p>
+          <div class="actions flex flex-wrap gap-3 mt-8">
+            <a href="#work" class="btn-primary">
+              View my work <Icon name="down" size={18} />
             </a>
             <a href="mailto:xavifortes@xavifortes.com" class="btn-ghost">
-              Let's talk
+              <Icon name="mail" size={18} /> Get in touch
             </a>
           </div>
         </div>
-
-        <!-- Terminal snippet -->
-        <div class="mt-16 bg-surface-2 border border-white/5 rounded-xl overflow-hidden max-w-2xl animate-fade-in">
-          <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-surface-3">
-            <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
-            <div class="w-3 h-3 rounded-full bg-accent-orange/70"></div>
-            <div class="w-3 h-3 rounded-full bg-accent-green/70"></div>
-            <span class="ml-2 font-mono text-xs text-slate-500">xavifortes@ovh-mad1</span>
-          </div>
-          <pre class="p-5 font-mono text-sm leading-relaxed overflow-x-auto"><code><span class="text-accent-green">❯</span> <span class="text-white">kubectl get nodes -o wide</span>
-<span class="text-slate-400">NAME            STATUS   ROLES         AGE   VERSION
-mad1-master-1   Ready    etcd,master   42d   v1.33.5+k3s1
-mad1-master-2   Ready    etcd,master   42d   v1.33.5+k3s1
-mad1-master-3   Ready    etcd,master   42d   v1.33.5+k3s1</span>
-
-<span class="text-accent-green">❯</span> <span class="text-white">argocd app list</span>
-<span class="text-slate-400">NAME              CLUSTER    NAMESPACE      STATUS   HEALTH
-xavifortes-web    in-cluster xavifortes     Synced   Healthy
-arc-controller    in-cluster arc-systems    Synced   Healthy
-cert-manager      in-cluster cert-manager   Synced   Healthy
-traefik           in-cluster kube-system    Synced   Healthy</span>
-
-<span class="text-accent-green">❯</span> <span class="text-white">_</span></code></pre>
-        </div>
+        <a
+          href="/architecture/"
+          class="illustration"
+          aria-label="Explore the architecture behind this site"
+        >
+          <img
+            src={cluster}
+            width="640"
+            height="540"
+            alt=""
+            fetchpriority="high"
+          />
+        </a>
       </div>
     </section>
 
-    <!-- Metrics banner -->
-    <section class="border-y border-white/5 bg-surface-1">
-      <div class="max-w-6xl mx-auto px-6 py-12">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {
-            metrics.map((m) => (
-              <div class="text-center">
-                <p class="text-3xl md:text-4xl font-bold gradient-text font-mono">{m.value}</p>
-                <p class="text-slate-300 text-sm font-medium mt-1">{m.label}</p>
-                <p class="text-slate-500 text-xs mt-0.5 font-mono">{m.detail}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- Highlights -->
-    <section class="max-w-6xl mx-auto px-6 py-24">
-      <p class="section-label mb-3">work</p>
-      <h2 class="text-2xl md:text-3xl font-bold text-white mb-12">
-        What I actually build
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="wrap">
+      <dl
+        class="metrics grid grid-cols-2 md:grid-cols-4 border-y border-white/10 py-8 gap-y-7"
+      >
         {
-          highlights.map((h) => (
-            <a href={h.href} class="card group flex gap-5 no-underline">
-              <span class="text-2xl mt-0.5 text-brand">{h.icon}</span>
-              <div>
-                <p class="section-label mb-1">{h.label}</p>
-                <h3 class="text-white font-semibold mb-2 group-hover:text-brand-bright transition-colors">
-                  {h.title}
-                </h3>
-                <p class="text-slate-400 text-sm leading-relaxed">{h.desc}</p>
-              </div>
-            </a>
+          metrics.map((metric) => (
+            <div class="flex flex-col items-center text-center px-2 text-balance">
+              <dt class="mt-2 text-sm text-slate-400">{metric.label}</dt>
+              <dd class="order-first flex items-center gap-3 text-white font-semibold text-3xl lg:text-4xl tracking-tight">
+                <span class="text-brand">
+                  <Icon name={metric.icon} size={26} />
+                </span>
+                {metric.value}
+              </dd>
+            </div>
           ))
         }
-      </div>
-    </section>
-
-    <!-- Stack -->
-    <section class="border-t border-white/5 bg-surface-1">
-      <div class="max-w-6xl mx-auto px-6 py-16">
-        <p class="section-label mb-8 text-center">daily drivers</p>
-        <div class="flex flex-wrap justify-center gap-3">
+      </dl>
+      <section id="work" class="my-16 lg:my-20">
+        <div class="flex flex-wrap gap-4 justify-between items-center mb-8">
+          <h2 class="text-3xl lg:text-4xl font-semibold">Case studies</h2>
+          <a
+            class="inline-flex items-center gap-2 text-sm font-medium text-brand hover:text-brand-bright"
+            href="/cloud/#observability"
+          >
+            More cloud work <Icon name="right" size={17} />
+          </a>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
           {
-            stack.map((s) => (
-              <div class="flex items-center gap-2 bg-surface-2 border border-white/5 rounded-lg px-4 py-2 hover:border-brand/30 transition-colors">
-                <span class="text-brand">{s.icon}</span>
-                <span class="font-mono text-sm text-slate-300">{s.name}</span>
-              </div>
+            projects.map((project) => (
+              <a
+                href={project.href}
+                class="card group flex flex-col hover:border-brand/50 transition-colors"
+              >
+                <div class="flex justify-between mb-6">
+                  <span class="text-brand">
+                    <Icon name={project.icon} size={30} />
+                  </span>
+                  <span class="text-slate-400 group-hover:text-brand">
+                    <Icon name="diagonal" />
+                  </span>
+                </div>
+                <h3 class="text-xl font-semibold tracking-tight text-white mb-2">
+                  {project.title}
+                </h3>
+                <p class="text-slate-400 leading-relaxed mb-6">
+                  {project.desc}
+                </p>
+                <ul class="mt-auto flex flex-wrap gap-2">
+                  {project.tools.map((tool) => (
+                    <li class="code-badge">{tool}</li>
+                  ))}
+                </ul>
+              </a>
             ))
           }
         </div>
-      </div>
-    </section>
-
-    {/* <!-- CTA -->
-    <section class="max-w-6xl mx-auto px-6 py-24 text-center">
-      <p class="section-label mb-4">ready to hire</p>
-      <h2 class="text-3xl md:text-4xl font-bold text-white mb-5">
-        Your infra deserves an engineer<br />
-        <span class="gradient-text">who built their own.</span>
-      </h2>
-      <p class="text-slate-400 text-lg mb-10 max-w-xl mx-auto">
-        Available for senior contracts in cloud architecture, platform engineering,
-        and DevSecOps. Remote-first. Results-first.
-      </p>
-      <div class="flex flex-col sm:flex-row justify-center gap-4">
-        <a href="mailto:xavifortes@xavifortes.com" class="btn-primary text-center">
-          Send me an email
-        </a>
-        <a href="/architecture" class="btn-ghost text-center">
-          Review the architecture
-        </a>
-      </div>
-    </section> */}
+      </section>
+      <Experience />
+      <SiteHealth />
+      {
+        latest.length > 0 && (
+          <section>
+            <div class="flex flex-wrap gap-4 justify-between items-center mb-8">
+              <h2 class="text-3xl lg:text-4xl font-semibold">
+                Security research
+              </h2>
+              <a
+                class="inline-flex items-center gap-2 text-sm font-medium text-brand hover:text-brand-bright"
+                href="/research/"
+              >
+                All research <Icon name="right" size={17} />
+              </a>
+            </div>
+            {latest.map(({ data, id }) => (
+              <a
+                href={`/research/${id}/`}
+                class="flex gap-4 justify-between items-center py-6 border-t border-white/10 hover:text-brand"
+              >
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-8">
+                  <time
+                    class="text-slate-400 font-mono text-sm"
+                    datetime={data.pubDate.toISOString()}
+                  >
+                    {data.pubDate.toISOString().slice(0, 10)}
+                  </time>
+                  <h3 class="text-lg font-medium">{data.title}</h3>
+                </div>
+                <span class="text-brand">
+                  <Icon name="diagonal" />
+                </span>
+              </a>
+            ))}
+          </section>
+        )
+      }
+    </div>
   </main>
-
   <Footer />
 </Base>
+
+<style>
+  .hero {
+    overflow: clip;
+    background: radial-gradient(
+      ellipse 42% 75% at 73% 50%,
+      #0c202f,
+      transparent
+    );
+  }
+  .hero-layout {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 52% 48%;
+    padding-block: clamp(4rem, 6vw, 5.75rem);
+  }
+  .intro::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: currentColor;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5.1vw, 4rem);
+    letter-spacing: -0.052em;
+    line-height: 1.07;
+  }
+  .actions a {
+    @apply flex items-center justify-center gap-2.5 min-h-12 text-[15px];
+  }
+  .illustration {
+    display: block;
+    width: 118%;
+    margin: -8% 0 -8% -6%;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .illustration img {
+      transition: transform 0.35s ease;
+    }
+    .illustration:is(:hover, :focus-visible) img {
+      transform: translateY(-4px);
+    }
+  }
+  .metrics > div + div {
+    @apply border-l border-white/10;
+  }
+  @media (max-width: 767px) {
+    .hero {
+      background: radial-gradient(
+        ellipse 70% 34% at 50% 75%,
+        #0c202f,
+        transparent
+      );
+    }
+    .hero-layout {
+      grid-template-columns: 100%;
+      padding-block: 3.25rem 1rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 9.95vw, 3.75rem);
+    }
+    .illustration {
+      width: min(105%, 27rem);
+      justify-self: center;
+      margin: 1rem 0 0;
+    }
+    .metrics > div:nth-child(odd) {
+      border: none;
+    }
+  }
+  @media (max-width: 419px) {
+    .actions a {
+      @apply flex-1 px-1 text-sm gap-1.5 text-center;
+    }
+  }
+</style>

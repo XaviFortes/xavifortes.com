@@ -1,26 +1,14 @@
 ---
+import CaseStudy from "../components/CaseStudy.astro";
+import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 
 const projects = [
   {
-    icon: "◆",
-    label: "iOS · Swift",
-    title: "Strobel — Guitar Tuner",
-    status: "App Store",
-    desc: "Production iOS guitar tuner app built in Swift. Real-time pitch detection using AVAudioEngine and FFT-based fundamental frequency analysis. Sub-5ms latency from audio input to UI update.",
-    details: [
-      "AVAudioEngine tap → circular buffer → Autocorrelation + FFT hybrid for accurate low-frequency detection",
-      "Custom SwiftUI gauge component with smooth needle animation at 60fps",
-      "Multiple temperament presets (equal, just intonation) with concert pitch offset",
-      "Xcode Cloud CI/CD: automated TestFlight builds on every push, App Store submission on tag",
-      "Zero third-party dependencies — pure Apple frameworks",
-    ],
-    badges: ["Swift", "SwiftUI", "AVAudioEngine", "FFT", "Xcode Cloud"],
-  },
-  {
-    icon: "⬡",
+    id: "desktop",
+    icon: "code",
     label: "Rust · Tauri",
     title: "Cross-Platform Desktop Tooling",
     status: "Internal",
@@ -34,20 +22,20 @@ const projects = [
     badges: ["Rust", "Tauri", "TypeScript", "React", "serde"],
   },
   {
-    icon: "🐍",
+    id: "automation",
+    icon: "workflow",
     label: "Python",
     title: "Infrastructure Automation & Bots",
     status: "Production",
-    desc: "Python scripts and services that automate the boring parts of running infrastructure. Discord bots, alerting bridges, and backup orchestration.",
+    desc: "Python tools for routine operations, from alert delivery to backup scheduling.",
     details: [
-      "Discord bot for Grafana alert routing: Prometheus → Alertmanager → Discord webhook with rich embeds",
-      "Automated Proxmox snapshot + B2 upload pipeline with retention policy",
-      "Minecraft server status bot with player count, TPS, and disk usage reporting",
-      "HAProxy stats scraper feeding InfluxDB for historical traffic analysis",
+      "Route alerts to the teams that need them and include context for follow-up.",
+      "Automate backup creation and retention so older copies expire on schedule.",
+      "Summarize historical trends for capacity planning.",
     ],
-    badges: ["Python", "discord.py", "Proxmox API", "InfluxDB", "asyncio"],
+    badges: ["Python", "Automation", "asyncio"],
   },
-];
+] as const;
 ---
 
 <Base
@@ -56,37 +44,66 @@ const projects = [
 >
   <Nav />
 
-  <main class="pt-14">
-    <section class="max-w-6xl mx-auto px-6 py-24">
+  <main class="pt-16 lg:pt-20">
+    <section class="wrap py-14 lg:py-20">
       <p class="section-label mb-4">software engineering</p>
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">
-        I write code, not just <span class="gradient-text">config files.</span>
+      <h1 class="text-balance text-4xl md:text-5xl font-bold text-white mb-6">
+        From audio signals to <span class="gradient-text">automation.</span>
       </h1>
-      <p class="text-slate-400 text-lg max-w-2xl leading-relaxed mb-16">
-        Platform engineers who can't write software are config managers. Here's the code
-        that runs on the infrastructure I build.
+      <p
+        class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed mb-10"
+      >
+        I build tools for musicians and infrastructure teams, from a real-time
+        guitar tuner in Swift to desktop apps in Rust and backup services in
+        Python.
       </p>
 
       <div class="space-y-10">
+        <CaseStudy
+          id="strobel"
+          label="Case study / iOS"
+          title="Strobel guitar tuner"
+          tools={["Swift", "SwiftUI", "AVAudioEngine", "FFT"]}
+          challenge="A low guitar string produces a fundamental and several overtones. If a tuner follows the strongest frequency, it can confidently display the wrong octave."
+          steps={[
+            [
+              "Listen for repetition",
+              "I captured audio into a circular buffer so the analysis could work with a rolling window of samples. I combined a frequency spectrum with autocorrelation, which measures how closely a signal matches a delayed copy of itself.",
+            ],
+            [
+              "Give the player a readable target",
+              "The gauge shows how far a note sits above or below the selected pitch. I built the needle in SwiftUI and supported both reference pitch adjustments and different temperaments so players can change the tuning target.",
+            ],
+            [
+              "Ship the same way every time",
+              "I used native Apple frameworks throughout the audio and interface code. I automated TestFlight builds on code changes and used release tags to trigger App Store submission.",
+            ],
+          ]}
+          outcome="I shipped Strobel on the App Store, taking the app from microphone capture through pitch detection, interface design and release automation."
+        />
         {
           projects.map((p) => (
-            <div class="card">
+            <div id={p.id} class="card">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
                 <div class="flex items-start gap-4">
-                  <span class="text-3xl">{p.icon}</span>
+                  <span class="text-brand shrink-0">
+                    <Icon name={p.icon} size={28} />
+                  </span>
                   <div>
                     <p class="section-label mb-1">{p.label}</p>
                     <h2 class="text-xl font-bold text-white">{p.title}</h2>
                   </div>
                 </div>
-                <span class="code-badge self-start sm:self-auto">{p.status}</span>
+                <span class="code-badge self-start sm:self-auto">
+                  {p.status}
+                </span>
               </div>
 
-              <p class="text-slate-400 text-sm leading-relaxed mb-5">{p.desc}</p>
+              <p class="text-slate-300 leading-relaxed mb-5">{p.desc}</p>
 
               <ul class="space-y-2 mb-6">
                 {p.details.map((d) => (
-                  <li class="flex items-start gap-3 text-sm text-slate-400">
+                  <li class="flex items-start gap-3 text-[15px] leading-relaxed text-slate-300">
                     <span class="text-brand mt-0.5 shrink-0">▸</span>
                     {d}
                   </li>
