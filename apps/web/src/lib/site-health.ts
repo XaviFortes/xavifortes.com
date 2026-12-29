@@ -34,3 +34,19 @@ export function formatSummary(data: unknown, now: number) {
     String(samples),
   ];
 }
+
+// Older snapshots may have no history during a rolling release.
+export function readHistory(data: unknown): (number | null)[] | null {
+  if (!data || typeof data !== "object" || !("history" in data)) return null;
+  const rates = data.history;
+  if (
+    !Array.isArray(rates) ||
+    rates.length !== 12 ||
+    !rates.every(
+      (rate) =>
+        rate === null || (Number.isInteger(rate) && rate >= 0 && rate <= 100),
+    )
+  )
+    return null;
+  return rates;
+}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { formatSummary } from "../src/lib/site-health.ts";
+import { formatSummary, readHistory } from "../src/lib/site-health.ts";
 
 const summarize = (input) =>
   JSON.parse(
@@ -18,6 +18,7 @@ test("exposes only the minute and aggregates; failed checks don't affect latency
     samples: 3,
     passed: 2,
     meanMs: 200,
+    history: [...Array(11).fill(null), 67],
   });
   assert.deepEqual(formatSummary(snapshot, 102 * 60000), [
     "66.7%",
@@ -45,4 +46,22 @@ test("expired, future or invalid data cannot appear as live", () => {
   ]) {
     assert.throws(() => formatSummary({ ...snapshot, ...change }, 100 * 60000));
   }
+});
+
+test("five-minute summaries distinguish an outage from an unmeasured gap", () => {
+  const values = summarize("100 0.10\n101 0.20\n110 -1\n115 -1\n116 0.01\n");
+  assert.deepEqual(readHistory(values), [
+    ...Array(8).fill(null),
+    100,
+    null,
+    0,
+    50,
+  ]);
+  assert.equal(readHistory({}), null);
+  assert.equal(readHistory({ history: [0] }), null);
+  assert.equal(readHistory({ history: Array(12).fill(101) }), null);
+  const hour = summarize(
+    Array.from({ length: 60 }, (_, i) => 100 + i + " 0.1").join("\n"),
+  );
+  assert.deepEqual(readHistory(hour), Array(12).fill(100));
 });

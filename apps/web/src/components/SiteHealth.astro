@@ -28,6 +28,29 @@ import Icon from "./Icon.astro";
       ))
     }
   </dl>
+  <div data-history hidden class="mb-5">
+    <div class="flex flex-wrap justify-between items-center gap-1">
+      <h3 class="text-sm font-medium">Success by five-minute interval</h3>
+      <p
+        class="font-mono text-xs text-slate-300"
+        data-caption
+        aria-live="polite"
+      >
+      </p>
+    </div>
+    <div class="grid grid-cols-12 gap-1 sm:gap-2">
+      {
+        Array.from({ length: 12 }, () => (
+          <button class="interval">
+            <span />
+          </button>
+        ))
+      }
+    </div>
+    <div class="flex justify-between font-mono text-xs text-slate-400">
+      <span>1 hour ago</span><span>Latest check</span>
+    </div>
+  </div>
   <p class="text-sm leading-relaxed text-slate-400">
     A background check loads this public homepage once a minute. Each snapshot
     covers up to an hour of checks from one observer. Response times include
@@ -36,10 +59,41 @@ import Icon from "./Icon.astro";
   </p>
 </section>
 <script>
-  import { formatSummary } from "../lib/site-health";
+  import { formatSummary, readHistory } from "../lib/site-health";
   const panel = document.querySelector("#health")!;
   const freshness = panel.querySelector("[data-freshness]")!;
   const figures = panel.querySelectorAll("dd");
+  const chart = panel.querySelector<HTMLElement>("[data-history]")!;
+  const caption = panel.querySelector("[data-caption]")!;
+  const bars = Array.from(chart.querySelectorAll("button"));
+  const light = document.querySelector<HTMLElement>("#health-light");
+  let active = bars.length - 1;
+  function highlight(index: number) {
+    active = index;
+    bars.forEach((bar, i) =>
+      bar.setAttribute("aria-pressed", String(index === i)),
+    );
+    caption.textContent = bars[index].getAttribute("aria-label");
+  }
+  bars.forEach((bar, index) => {
+    bar.onclick = bar.onfocus = bar.onmouseenter = () => highlight(index);
+  });
+  function showHistory(rates: (number | null)[] | null) {
+    chart.hidden = !rates;
+    if (!rates) return;
+    bars.forEach((bar, i) => {
+      const minutes = 60 - i * 5;
+      const rate = rates[i];
+      const result = rate === null ? "No samples" : rate + "% passed";
+      bar.setAttribute(
+        "aria-label",
+        minutes + "–" + (minutes - 5) + " min ago · " + result,
+      );
+      bar.dataset.state =
+        rate === null ? "unknown" : rate === 100 ? "ok" : "warning";
+    });
+    highlight(active);
+  }
   let pending = false;
   async function refresh() {
     if (pending || document.hidden) return;
@@ -51,13 +105,19 @@ import Icon from "./Icon.astro";
         signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) throw new Error();
-      const values = formatSummary(await response.json(), Date.now());
+      const data = await response.json();
+      const values = formatSummary(data, Date.now());
+      showHistory(readHistory(data));
+      if (light)
+        light.dataset.state = data.passed === data.samples ? "ok" : "warning";
       figures.forEach(
         (element, index) => (element.textContent = values[index]),
       );
       freshness.textContent = "Live · Updated within 3 min";
     } catch {
       figures.forEach((element) => (element.textContent = "—"));
+      showHistory(null);
+      if (light) delete light.dataset.state;
       freshness.textContent = "Live measurements unavailable";
     } finally {
       pending = false;
@@ -71,3 +131,36 @@ import Icon from "./Icon.astro";
     if (event.persisted) refresh();
   });
 </script>
+
+<style>
+  .interval {
+    height: 44px;
+    display: grid;
+    align-items: center;
+  }
+  .interval span {
+    display: block;
+    border-radius: 4px;
+    height: 20px;
+    background: #344455;
+  }
+  .interval[aria-pressed="true"] span {
+    outline: 1px solid white;
+    outline-offset: 2px;
+  }
+  .interval[data-state="ok"] span,
+  :global(#health-light[data-state="ok"]) {
+    background: #42dfc5;
+    box-shadow: 0 0 12px #42dfc535;
+  }
+  .interval[data-state="warning"] span,
+  :global(#health-light[data-state="warning"]) {
+    background: repeating-linear-gradient(
+      45deg,
+      #fda558,
+      #fda558 4px,
+      #cd7138 4px,
+      #cd7138 7px
+    );
+  }
+</style>

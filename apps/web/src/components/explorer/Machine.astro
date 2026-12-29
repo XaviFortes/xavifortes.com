@@ -1,0 +1,47 @@
+---
+interface Props {
+  glyph: string;
+  tall: boolean;
+}
+const { glyph, tall } = Astro.props;
+---
+
+<svg aria-hidden="true" viewBox="-62 -66 124 120" class="machine" fill="none">
+  <ellipse cy="20" rx="60" ry="33" fill="url(#footprint)"></ellipse>
+  <path
+    d="M-57 18 0-11 57 18 0 47Z"
+    stroke="currentColor"
+    opacity=".5"
+    stroke-dasharray="3 3"></path>
+  <use href="#rack" y="13"></use>
+  <use href="#rack" y="0"></use>
+  {tall && <use href="#rack" y="-13" />}
+  <g transform={tall ? "translate(0 -13)" : undefined}>
+    <path d="M-46-5V-12L0-35 46-12V-5L0 18Z" fill="currentColor" opacity=".32"
+    ></path>
+    <path d="M-46-12 0-35 46-12 0 11Z" fill="#081b2c" stroke="currentColor"
+    ></path>
+    <path d="M-46-12 0-35 46-12 0 11Z" fill="currentColor" opacity=".24"></path>
+    <path d="M-39-12 0-31 39-12 0 7Z" stroke="currentColor" opacity=".46"
+    ></path>
+    <g
+      class="symbol"
+      transform="translate(0 -23) scale(1.22)"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d={glyph} stroke="#091b2b" stroke-width="4" fill="#091b2b"></path>
+      <path d={glyph} stroke-width="1.8"></path>
+    </g>
+  </g>
+</svg>
+<style>
+  .machine {
+    width: 100%;
+    overflow: visible;
+  }
+  .symbol {
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+</style>

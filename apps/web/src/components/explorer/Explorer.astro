@@ -1,0 +1,673 @@
+---
+import { nodes, connections } from "../../lib/explorer";
+import Machine from "./Machine.astro";
+import MapDefs from "./MapDefs.astro";
+import Icon from "../Icon.astro";
+const initial = "atlas";
+const layers = [
+  ["platform", "Platform"],
+  ["lab", "Lab"],
+];
+---
+
+<section
+  id="explorer"
+  aria-label="Interactive infrastructure model"
+  data-view="map"
+>
+  <header class="toolbar">
+    <div class="switcher" role="group" aria-label="Explorer view">
+      <button aria-controls="map" data-view-mode="map" aria-pressed="true"
+        ><Icon name="layers" size={17} />Map</button
+      >
+      <button
+        aria-controls="terminal"
+        data-view-mode="terminal"
+        aria-pressed="false"
+        ><span aria-hidden="true" class="font-mono">&gt;_</span> Terminal</button
+      >
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        id="motion"
+        class="tool"
+        aria-label="Pause animation"
+        title="Pause animation"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"></path><path
+            class="play"
+            d="M3 2l11 6-11 6Z"></path>
+        </svg>
+      </button>
+      <button
+        id="trace"
+        class="tool"
+        aria-pressed="false"
+        aria-label="Trace request"
+      >
+        <Icon name="pulse" size={17} />
+        <span>Trace<span class="wide"> request</span></span>
+      </button>
+    </div>
+  </header>
+  <div class="workspace">
+    <div class="stage">
+      <div id="map">
+        <MapDefs />
+        <div class="scene" role="group" aria-label="Select a machine">
+          <svg
+            class="wires"
+            viewBox="0 0 760 490"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
+          >
+            {
+              connections.map(([from, to], index) => {
+                const a = nodes.find((n) => n.id === from)!;
+                const b = nodes.find((n) => n.id === to)!;
+                const d = `M${a.x} ${a.y} l${b.x - a.x} ${Math.abs(b.x - a.x) * 0.5} V${b.y}`;
+                return (
+                  <g
+                    data-layer={b.layer}
+                    data-from={from}
+                    data-to={to}
+                    class:list={[
+                      "wire",
+                      { lit: from === initial || to === initial },
+                    ]}
+                  >
+                    <path d={d} stroke="currentColor" stroke-width="2" />
+                    <path
+                      d={d}
+                      stroke="currentColor"
+                      stroke-width="7"
+                      opacity=".09"
+                    />
+                    <path
+                      class="packet"
+                      d={d}
+                      pathLength="100"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke="#eaffff"
+                      stroke-dasharray="4 96"
+                      style={`animation-delay:-${index * 0.52}s`}
+                    />
+                  </g>
+                );
+              })
+            }
+          </svg>
+          {
+            nodes.map((node, i) => (
+              <button
+                type="button"
+                class="machine-btn"
+                data-alias={node.id}
+                data-layer={node.layer}
+                style={`left:${node.x / 7.6}%;top:${node.y / 4.9}%`}
+                aria-label={`Inspect ${node.id}, ${node.role}`}
+                aria-pressed={node.id === initial}
+                aria-controls="inspector"
+              >
+                <Machine glyph={node.glyph} tall={i < 3} />
+                <span class="alias">{node.id}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="layer-bar">
+          <span class="text-slate-400 text-xs">Layers</span>
+          {
+            layers.map(([layer, label]) => (
+              <button class="layer" data-toggle={layer} aria-expanded="true">
+                <i aria-hidden="true" />
+                {label}
+                <span aria-hidden="true" class="toggle-icon" />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div id="terminal" hidden>
+        <p class="text-brand font-semibold">Model console</p>
+        <p class="text-slate-400 my-2">
+          Local commands only. Try <button
+            class="text-brand font-mono hover:underline"
+            data-cmd="inspect vega">inspect vega</button
+          > or <button
+            class="text-brand font-mono hover:underline"
+            data-cmd="help">help</button
+          >.
+        </p>
+        <div role="log" aria-label="Command history" tabindex="0" id="output">
+        </div>
+        <form id="prompt">
+          <label for="command" aria-label="Explorer command">❯</label>
+          <input
+            type="text"
+            id="command"
+            placeholder="help"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="64"
+          />
+          <button type="submit" class="tool" aria-label="Run command"
+            >Enter ↵</button
+          >
+        </form>
+        <div class="flex flex-wrap gap-2">
+          {
+            ["ls", "links", "trace", "health", "clear"].map((cmd) => (
+              <button class="tool" data-cmd={cmd}>
+                {cmd}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div id="journey" hidden>
+        <p class="section-label" id="progress"></p>
+        <p
+          class="text-sm text-slate-200 leading-relaxed my-3"
+          id="explanation"
+          aria-live="polite"
+        >
+        </p>
+        <div class="flex gap-2 items-center">
+          <button class="tool" id="exit">End trace</button>
+          <button class="tool ml-auto" id="prev">Back</button>
+          <button class="tool" id="next">Next →</button>
+        </div>
+      </div>
+    </div>
+    <aside id="inspector" aria-label="Machine details" tabindex="-1">
+      <div class="flex items-center justify-between mb-5">
+        <span class="section-label text-slate-400">Node inspector</span>
+        <div class="flex items-center gap-2">
+          <button class="tool" id="previous-node" aria-label="Previous node"
+            ><span class="rotate-180"><Icon name="right" size={16} /></span
+            ></button
+          >
+          <button class="tool" id="next-node" aria-label="Next node"
+            ><Icon name="right" size={16} /></button
+          >
+        </div>
+      </div>
+      <div aria-live="polite">
+        {
+          nodes.map((node) => (
+            <section
+              data-profile={node.id}
+              data-layer={node.layer}
+              hidden={node.id !== initial}
+            >
+              <h2 class="flex items-center gap-3 text-3xl font-semibold font-mono">
+                <i aria-hidden="true" />
+                {node.id}
+              </h2>
+              <p class="mt-1 mb-4 text-slate-400 text-sm">{node.role}</p>
+              <p class="text-slate-200 text-[15px] leading-relaxed">
+                {node.purpose}
+              </p>
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                {node.tools.map((tool) => (
+                  <span class="code-badge">{tool}</span>
+                ))}
+              </div>
+              <h3 class="eyebrow">Example hardware</h3>
+              <dl class="grid grid-cols-3 gap-2">
+                {["CPU", "Memory", "Storage"].map((item, i) => (
+                  <div>
+                    <dt class="text-slate-400 text-xs">{item}</dt>
+                    <dd class="font-mono text-sm mt-1 text-slate-100">
+                      {node.specs[i]}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <h3 class="eyebrow">Design choice</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                {node.decision}
+              </p>
+              <h3 class="eyebrow">Connected nodes</h3>
+              <div class="flex flex-wrap gap-2">
+                {connections
+                  .filter(([a, b]) => a === node.id || b === node.id)
+                  .map(([a, b]) => {
+                    const target = a === node.id ? b : a;
+                    return (
+                      <button class="tool" data-target={target}>
+                        {target} <Icon name="diagonal" size={13} />
+                      </button>
+                    );
+                  })}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+      <button id="return" class="tool mt-6">↑ Back to explorer</button>
+    </aside>
+  </div>
+  <noscript
+    ><p class="p-5">
+      Enable JavaScript to switch nodes and run the simulation.
+    </p></noscript
+  >
+</section>
+<script>
+  import "../../lib/controls";
+</script>
+<style>
+  #explorer {
+    --line: #ffffff1c;
+    --teal: #50edce;
+    --tint: var(--teal);
+    border: 1px solid #2b3a4b;
+    border-radius: 18px;
+    background: #0e1926;
+    overflow: clip;
+  }
+  [data-layer="lab"],
+  [data-toggle="lab"] {
+    --tint: #c3a0ff;
+  }
+  [data-layer="edge"] {
+    --tint: #78ccff;
+  }
+  .toolbar,
+  .layer-bar,
+  .switcher,
+  .tool,
+  .layer,
+  .switcher button,
+  #prompt {
+    display: flex;
+    align-items: center;
+  }
+  .toolbar {
+    justify-content: space-between;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  button {
+    font-size: 14px;
+    font-weight: 500;
+    color: #bed0e0;
+  }
+  button:hover,
+  button:focus-visible {
+    color: white;
+  }
+  .switcher {
+    background: #060f19;
+    border: 1px solid var(--line);
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .switcher button,
+  .tool,
+  .layer {
+    justify-content: center;
+    padding: 0 12px;
+    min-height: 36px;
+    border-radius: 7px;
+    gap: 8px;
+  }
+  .switcher button[aria-pressed="true"] {
+    color: var(--teal);
+    background: #1b3240;
+  }
+  .tool,
+  .layer {
+    background: #0b1522;
+    border: 1px solid #ffffff24;
+    font-size: 13px;
+  }
+  .tool:hover,
+  .layer:hover {
+    border-color: var(--tint);
+  }
+  #trace,
+  #next {
+    color: var(--teal);
+    border-color: #46e7c750;
+    background: #103035;
+  }
+  #motion,
+  .tool[aria-label$="node"] {
+    width: 36px;
+    padding: 0;
+  }
+  .tool:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: 100%;
+    background: #09121e;
+    position: relative;
+  }
+  #map {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  #explorer [hidden] {
+    display: none;
+  }
+  .scene {
+    position: relative;
+    width: 100%;
+    min-height: 480px;
+    flex: 1;
+    background:
+      radial-gradient(ellipse at 25% 55%, #0c3039a1, transparent 58%),
+      radial-gradient(ellipse at 80% 56%, #271e4c99, transparent 52%);
+    isolation: isolate;
+  }
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(
+        26.56deg,
+        transparent 49%,
+        #638fb625 49.5% 50.5%,
+        transparent 51%
+      ),
+      linear-gradient(
+        -26.56deg,
+        transparent 49%,
+        #638fb625 49.5% 50.5%,
+        transparent 51%
+      );
+    background-size: 64px 32px;
+    mask-image: radial-gradient(ellipse, #000 36%, transparent 86%);
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .wire {
+    color: var(--tint);
+    opacity: 0.42;
+  }
+  .wire.lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+  .wire.traced {
+    color: #ffd27c;
+  }
+  .wire.returning .packet {
+    animation-direction: reverse;
+  }
+  .wire.dim {
+    opacity: 0.16;
+  }
+  .wire.dim .packet {
+    display: none;
+  }
+  .packet {
+    animation: run 3.2s linear infinite;
+  }
+  @keyframes run {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  .machine-btn {
+    width: clamp(72px, 14%, 112px);
+    position: absolute;
+    transform: translate(-50%, -50%);
+    color: var(--tint);
+    border-radius: 16px;
+  }
+  .machine-btn[data-alias="sentinel"],
+  .machine-btn[data-alias="atlas"],
+  .machine-btn[data-alias="forge"] {
+    width: clamp(94px, 18%, 138px);
+  }
+  .machine-btn::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    z-index: -1;
+    background: currentColor;
+    filter: blur(19px);
+    opacity: 0;
+  }
+  .machine-btn[aria-pressed="true"]::before,
+  .machine-btn:hover::before {
+    opacity: 0.27;
+  }
+  .machine-btn[aria-pressed="true"] {
+    z-index: 1;
+  }
+  .machine-btn:hover :global(.machine),
+  .machine-btn:focus-visible :global(.machine) {
+    transform: translateY(-5px);
+  }
+  .alias {
+    position: absolute;
+    top: 86%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #e4ecff;
+    background: #0b1422f5;
+    font:
+      500 13px "Geist Mono Variable",
+      monospace;
+    padding: 4px 10px;
+    white-space: nowrap;
+    border: 1px solid #385064;
+    border-radius: 6px;
+  }
+  [aria-pressed="true"] .alias,
+  .machine-btn:hover .alias {
+    color: var(--tint);
+    border-color: currentColor;
+    box-shadow: 0 0 14px #55eed321;
+  }
+  .layer-bar {
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .layer {
+    color: var(--tint);
+  }
+  i {
+    display: block;
+    width: 7px;
+    height: 7px;
+    background: var(--tint);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--tint);
+  }
+  .layer[aria-expanded="false"] {
+    color: #a1acc1;
+  }
+  .layer[aria-expanded="false"] i {
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid currentColor;
+  }
+  .toggle-icon::after {
+    content: "−";
+    font-size: 16px;
+  }
+  [aria-expanded="false"] .toggle-icon::after {
+    content: "+";
+  }
+  #inspector {
+    padding: 22px;
+    border-left: 1px solid var(--line);
+  }
+  #inspector h2 {
+    color: var(--tint);
+  }
+  #inspector .tool {
+    padding-inline: 7px;
+    gap: 4px;
+    font-family: "Geist Mono Variable", monospace;
+  }
+  .eyebrow {
+    @apply text-[11px] font-mono font-medium uppercase tracking-widest text-slate-400 mt-5 mb-2;
+  }
+  #terminal {
+    align-self: stretch;
+    padding: 24px;
+    font:
+      14px/1.65 "Geist Mono Variable",
+      monospace;
+  }
+  #output :global(.entered) {
+    color: var(--teal);
+    margin-top: 0.65rem;
+  }
+  #output {
+    white-space: pre-wrap;
+    overflow: auto;
+    height: 18rem;
+    color: #c3d6e8;
+  }
+  #prompt {
+    gap: 10px;
+    color: var(--teal);
+    border-block: 1px solid var(--line);
+    margin: 14px 0;
+    padding: 10px 0;
+  }
+  #prompt button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #command {
+    flex: 1;
+    min-width: 0;
+    color: white;
+    background: transparent;
+    font-size: 16px;
+  }
+  #journey {
+    padding: 18px 22px;
+    background: #111e2c;
+    border-top: 1px solid var(--line);
+  }
+  #return,
+  .play,
+  [data-paused] .pause {
+    display: none;
+  }
+  [data-paused] .play {
+    display: block;
+  }
+  [data-paused] .packet {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .machine-btn :global(.machine),
+    .machine-btn::before {
+      transition:
+        transform 0.25s,
+        opacity 0.25s;
+    }
+  }
+  @media (max-width: 980px) {
+    .workspace {
+      grid-template-columns: 100%;
+    }
+    #inspector {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    #return {
+      display: flex;
+    }
+    #inspector .tool,
+    .layer {
+      min-height: 42px;
+    }
+  }
+  @media (max-width: 359px) {
+    .wide {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .toolbar {
+      padding: 10px 8px;
+    }
+    .switcher button :global(svg),
+    .switcher button span {
+      display: none;
+    }
+    .switcher button,
+    .tool,
+    .layer {
+      padding: 0 8px;
+      gap: 5px;
+      font-size: 12px;
+      min-height: 40px;
+    }
+    .scene {
+      min-height: 394px;
+    }
+    .machine-btn {
+      width: clamp(56px, 19%, 82px);
+    }
+    .machine-btn[data-alias="sentinel"],
+    .machine-btn[data-alias="atlas"],
+    .machine-btn[data-alias="forge"] {
+      width: clamp(78px, 25%, 105px);
+    }
+    .alias {
+      font-size: 12px;
+      padding: 4px;
+      top: 83%;
+    }
+    .layer-bar {
+      padding: 10px;
+      justify-content: center;
+      gap: 8px;
+    }
+    #inspector,
+    #terminal {
+      padding: 18px 15px;
+    }
+    #terminal {
+      font-size: 12px;
+    }
+    #output {
+      height: 13rem;
+    }
+    #trace :global(svg) {
+      display: none;
+    }
+  }
+</style>

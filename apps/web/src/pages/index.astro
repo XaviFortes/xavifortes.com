@@ -25,8 +25,8 @@ const projects = [
   },
   {
     icon: "layers",
-    title: "Deploying this portfolio",
-    desc: "How I keep the site available during releases and measure whether the public page loads.",
+    title: "Interactive infrastructure explorer",
+    desc: "Explore a model of my cloud and lab work, trace a request and see how I deploy this site.",
     tools: ["GitOps", "Automation", "Monitoring"],
     href: "/architecture/",
   },
@@ -85,7 +85,7 @@ const latest = (await getCollection("research", ({ data }) => !data.draft))
         <a
           href="/architecture/"
           class="illustration"
-          aria-label="Explore the architecture behind this site"
+          aria-label="Open the infrastructure explorer"
         >
           <img
             src={cluster}
@@ -94,6 +94,9 @@ const latest = (await getCollection("research", ({ data }) => !data.draft))
             alt=""
             fetchpriority="high"
           />
+          <span class="explore-link"
+            >Explore infrastructure <Icon name="right" size={16} /></span
+          >
         </a>
       </div>
     </section>
@@ -233,7 +236,17 @@ const latest = (await getCollection("research", ({ data }) => !data.draft))
     display: block;
     width: 118%;
     margin: -8% 0 -8% -6%;
+    position: relative;
     border-radius: 50%;
+  }
+  .explore-link {
+    @apply absolute inline-flex items-center gap-2 text-brand text-sm font-medium whitespace-nowrap;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 3%;
+  }
+  .illustration:hover .explore-link {
+    @apply text-white;
   }
   @media (prefers-reduced-motion: no-preference) {
     .illustration img {
