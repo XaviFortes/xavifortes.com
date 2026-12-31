@@ -1,3 +1,4 @@
+import { lab, labMemoryGB, cloud, stack } from "./setup";
 import { connections, journey, nodes, type Alias } from "./explorer";
 
 const root = document.querySelector<HTMLElement>("#explorer")!;
@@ -54,12 +55,20 @@ function stopTrace() {
   one(".layer-bar").hidden = false;
   select(selected);
 }
-function showView(terminal: boolean) {
+type View = "map" | "terminal" | "setup";
+function showView(view: View) {
+  const terminal = view === "terminal";
+  const setup = view === "setup";
   stopTrace();
   one("#terminal").hidden = !terminal;
   one("#map").hidden = terminal;
-  one("#motion").hidden = terminal;
-  root.dataset.view = terminal ? "terminal" : "map";
+  one("#motion").hidden = view !== "map";
+  one(".workspace").hidden = setup;
+  one("#setup").hidden = !setup;
+  root.dataset.view = view;
+  if (setup || location.hash === "#setup") {
+    history.replaceState(history.state, "", setup ? "#setup" : "#explorer");
+  }
   for (const button of all("[data-view-mode]"))
     button.setAttribute(
       "aria-pressed",
@@ -93,7 +102,24 @@ for (const button of all("[data-toggle]"))
       select("sentinel");
   };
 for (const button of all("[data-view-mode]"))
-  button.onclick = () => showView(button.dataset.viewMode === "terminal");
+  button.onclick = () => showView(button.dataset.viewMode as View);
+
+function openSetup() {
+  showView("setup");
+  one("[data-view-mode=setup]").focus({ preventScroll: true });
+  root.scrollIntoView({ block: "start" });
+}
+one(".setup-link").onclick = openSetup;
+function followFragment() {
+  if (location.hash === "#setup") openSetup();
+  else if (
+    (location.hash === "#explorer" || !location.hash) &&
+    root.dataset.view === "setup"
+  )
+    showView("map");
+}
+window.addEventListener("hashchange", followFragment);
+followFragment();
 function adjacent(delta: number) {
   const index = nodes.findIndex((n) => n.id === selected);
   inspect(nodes[(index + delta + nodes.length) % nodes.length].id);
@@ -108,7 +134,7 @@ one("#return").onclick = () => {
 };
 
 function trace(index: number) {
-  showView(false);
+  showView("map");
   step = index;
   layer("platform", true);
   one(".layer-bar").hidden = true;
@@ -137,8 +163,8 @@ root.addEventListener("keydown", (event) => {
     if (step >= 0) {
       stopTrace();
       one("#trace").focus();
-    } else if (root.dataset.view === "terminal") {
-      showView(false);
+    } else if (root.dataset.view !== "map") {
+      showView("map");
       one("[data-view-mode=map]").focus();
     }
   }
@@ -185,13 +211,33 @@ function execute(line: string) {
       return print(
         [
           node.id + " / " + node.role,
-          node.specs.join(" · "),
-          node.tools.join(" · "),
+          "Simulated role · type hardware for my setup",
+          stack[node.category].tools.join(" · "),
           node.purpose,
           node.decision,
         ].join("\n"),
       );
     }
+    case "hardware":
+      return print(
+        [
+          "Homelab · " + labMemoryGB + " GB RAM",
+          ...lab.map((cpu) => cpu.processor + " · " + cpu.memoryGB + " GB"),
+          "Cloud cluster · " +
+            cloud.vCPU +
+            " vCPU · " +
+            cloud.memoryGB +
+            " GB RAM · " +
+            cloud.nvmeGB +
+            " GB NVMe",
+        ].join("\n"),
+      );
+    case "stack":
+      return print(
+        Object.values(stack)
+          .map(({ title, tools }) => title + " · " + tools.join(", "))
+          .join("\n"),
+      );
     case "health": {
       const data = Array.from(
         document.querySelectorAll("#health dd"),
@@ -208,12 +254,12 @@ function execute(line: string) {
     case "clear":
       return output.replaceChildren();
     case "map":
-      showView(false);
+      showView("map");
       one(`[data-alias="${selected}"]`).focus();
       return;
     case "help":
       return print(
-        "ls             List nodes\ninspect NAME   Show details\nlinks NAME     List neighbors\ntrace          Walk a request\nhealth         Public site only\nmap            Return to map\nclear          Clear output",
+        "ls             List simulated nodes\nhardware       My hardware\nstack          Tools by function\ninspect NAME   Show details\nlinks NAME     List neighbors\ntrace          Walk a request\nhealth         Public site only\nmap            Return to map\nclear          Clear output",
       );
     default:
       print("Unknown command. Type help.");

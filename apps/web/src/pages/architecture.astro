@@ -9,7 +9,7 @@ import SiteHealth from "../components/SiteHealth.astro";
 
 <Base
   title="Infrastructure explorer — Xavi Fortes"
-  description="Explore an interactive model of my cloud and lab engineering work, step through a web request and check the health of this portfolio."
+  description="Explore my hardware and tech stack, trace a request through a fictional network and check this portfolio’s public health."
 >
   <Nav />
   <main class="wrap pt-24 lg:pt-32">
@@ -27,8 +27,10 @@ import SiteHealth from "../components/SiteHealth.astro";
       </a>
     </div>
     <p class="text-sm sm:text-base leading-relaxed text-slate-300 mb-5">
-      Select a node to explore its design. Names, connections and hardware are
-      fictional.
+      Explore the design behind each role or see <a
+        class="text-brand hover:underline"
+        href="#setup">my hardware and tech stack</a
+      >. Node names and connections are fictional.
     </p>
     <Explorer />
     <SiteHealth />

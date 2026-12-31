@@ -1,0 +1,98 @@
+---
+import { lab, labMemoryGB, cloud, stack } from "../../lib/setup";
+import Icon from "../Icon.astro";
+---
+
+<section id="setup" aria-labelledby="setup-title" hidden>
+  <h2 class="text-2xl font-semibold mb-2" id="setup-title">My hardware</h2>
+  <p class="text-slate-300 text-sm mb-6">
+    My lab configurations and the combined resources of my cloud cluster.
+  </p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <article class="pool local">
+      <h3 class="section-label"><Icon name="chip" size={18} /> Homelab</h3>
+      <p class="headline">{labMemoryGB} GB <span>RAM</span></p>
+      <dl>
+        {
+          lab.map((cpu) => (
+            <div>
+              <dt>{cpu.processor}</dt>
+              <dd>{cpu.memoryGB} GB</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </article>
+    <article class="pool">
+      <h3 class="section-label">
+        <Icon name="cloud" size={18} /> Cloud cluster
+      </h3>
+      <p class="headline">{cloud.vCPU} <span>vCPU</span></p>
+      <dl>
+        <div><dt>Memory</dt><dd>{cloud.memoryGB} GB</dd></div>
+        <div><dt>NVMe storage</dt><dd>{cloud.nvmeGB} GB</dd></div>
+      </dl>
+    </article>
+  </div>
+  <h2 class="text-2xl font-semibold mt-8 mb-2">Tools I use</h2>
+  <div class="grid gap-x-7 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      Object.values(stack).map(({ title, tools }) => (
+        <div class="border-b border-white/10 py-4">
+          <h3 class="font-medium text-sm text-slate-200 mb-2">{title}</h3>
+          <ul class="flex flex-wrap gap-1.5">
+            {tools.map((tool) => (
+              <li class="code-badge">{tool}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+<style>
+  #setup {
+    scroll-margin-top: 5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: #0b1522;
+  }
+  .pool {
+    --accent: #50edce;
+    @apply relative isolate border border-white/10 rounded-xl overflow-hidden;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    background:
+      radial-gradient(ellipse at 93% -10%, #134147, transparent 70%), #101d2a;
+  }
+  .local {
+    --accent: #c3a0ff;
+    background:
+      radial-gradient(ellipse at 93% -10%, #322653, transparent 70%), #141b2d;
+  }
+  .pool::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(var(--accent) 1px, transparent 1.2px) 0 0/14px
+      14px;
+    mask-image: radial-gradient(ellipse at 98% 0%, #000, transparent 50%);
+    opacity: 0.32;
+  }
+  .pool h3 {
+    @apply flex items-center gap-2;
+    color: var(--accent);
+  }
+  .headline {
+    @apply text-4xl font-semibold tracking-tight text-white mt-4 mb-5;
+  }
+  .headline span {
+    @apply text-xl text-slate-300 font-medium;
+  }
+  dl div {
+    @apply flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 mt-2.5 text-sm text-slate-300;
+  }
+  dd {
+    @apply font-mono shrink-0;
+    color: var(--accent);
+  }
+</style>

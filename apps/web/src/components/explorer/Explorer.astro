@@ -1,5 +1,7 @@
 ---
 import { nodes, connections } from "../../lib/explorer";
+import Setup from "./Setup.astro";
+import { labMemoryGB, cloud, stack } from "../../lib/setup";
 import Machine from "./Machine.astro";
 import MapDefs from "./MapDefs.astro";
 import Icon from "../Icon.astro";
@@ -20,6 +22,9 @@ const layers = [
       <button aria-controls="map" data-view-mode="map" aria-pressed="true"
         ><Icon name="layers" size={17} />Map</button
       >
+      <button aria-controls="setup" data-view-mode="setup" aria-pressed="false">
+        <Icon name="chip" size={17} />My setup
+      </button>
       <button
         aria-controls="terminal"
         data-view-mode="terminal"
@@ -57,6 +62,7 @@ const layers = [
       </button>
     </div>
   </header>
+  <Setup />
   <div class="workspace">
     <div class="stage">
       <div id="map">
@@ -168,7 +174,15 @@ const layers = [
         </form>
         <div class="flex flex-wrap gap-2">
           {
-            ["ls", "links", "trace", "health", "clear"].map((cmd) => (
+            [
+              "ls",
+              "hardware",
+              "stack",
+              "links",
+              "trace",
+              "health",
+              "clear",
+            ].map((cmd) => (
               <button class="tool" data-cmd={cmd}>
                 {cmd}
               </button>
@@ -220,22 +234,12 @@ const layers = [
               <p class="text-slate-200 text-[15px] leading-relaxed">
                 {node.purpose}
               </p>
-              <div class="flex flex-wrap gap-1.5 mt-4">
-                {node.tools.map((tool) => (
+              <h3 class="eyebrow">Tools I use</h3>
+              <div class="flex flex-wrap gap-1.5">
+                {stack[node.category].tools.map((tool) => (
                   <span class="code-badge">{tool}</span>
                 ))}
               </div>
-              <h3 class="eyebrow">Example hardware</h3>
-              <dl class="grid grid-cols-3 gap-2">
-                {["CPU", "Memory", "Storage"].map((item, i) => (
-                  <div>
-                    <dt class="text-slate-400 text-xs">{item}</dt>
-                    <dd class="font-mono text-sm mt-1 text-slate-100">
-                      {node.specs[i]}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
               <h3 class="eyebrow">Design choice</h3>
               <p class="text-sm text-slate-300 leading-relaxed">
                 {node.decision}
@@ -257,6 +261,14 @@ const layers = [
           ))
         }
       </div>
+      <button class="setup-link" aria-controls="setup">
+        <span class="flex items-center justify-between text-brand font-medium">
+          My hardware &amp; stack <Icon name="right" size={16} />
+        </span>
+        <span class="block text-xs mt-1.5 text-slate-300"
+          >{labMemoryGB} GB lab RAM · {cloud.vCPU} cloud vCPUs</span
+        >
+      </button>
       <button id="return" class="tool mt-6">↑ Back to explorer</button>
     </aside>
   </div>
@@ -536,6 +548,9 @@ const layers = [
     gap: 4px;
     font-family: "Geist Mono Variable", monospace;
   }
+  .setup-link {
+    @apply block w-full text-left px-4 py-3 bg-surface-0/60 border border-white/10 rounded-lg mt-6 hover:border-brand/50;
+  }
   .eyebrow {
     @apply text-[11px] font-mono font-medium uppercase tracking-widest text-slate-400 mt-5 mb-2;
   }
@@ -614,9 +629,20 @@ const layers = [
       min-height: 42px;
     }
   }
-  @media (max-width: 359px) {
+  @media (max-width: 460px) {
     .wide {
       display: none;
+    }
+  }
+  @media (max-width: 370px) {
+    .toolbar {
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .switcher {
+      width: 100%;
+      justify-content: space-evenly;
     }
   }
   @media (max-width: 640px) {
